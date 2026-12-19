@@ -1,0 +1,33 @@
+services:
+  db:
+    image: postgres:16.6-alpine
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-tasks}
+      POSTGRES_USER: ${POSTGRES_USER:-tasks_user}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-change_me_local}
+    volumes:
+      - db_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER:-tasks_user} -d $${POSTGRES_DB:-tasks}"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+  api:
+    build:
+      context: ./services/api
+    environment:
+      DATABASE_URL: postgresql://${POSTGRES_USER:-tasks_user}:${POSTGRES_PASSWORD:-change_me_local}@db:5432/${POSTGRES_DB:-tasks}
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      - "8000:8000"
+  frontend:
+    build:
+      context: ./services/frontend
+    depends_on:
+      - api
+    ports:
+      - "8080:80"
+volumes:
+  db_data:
