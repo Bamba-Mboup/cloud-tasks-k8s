@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Cloud Tasks — K8s</title>
+  <style>
+    :root {
+      --bg: #0b1020;
+      --card: #121a30;
+      --text: #eef2ff;
+      --muted: #94a3b8;
+      --accent: #3b82f6;
+      --danger: #ef4444;
+      --border: #24304d;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding: 2rem 1rem;
+    }
+    .app {
+      max-width: 760px;
+      margin: 0 auto;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1.5rem;
+    }
+    h1 { margin: 0 0 0.25rem; font-size: 1.5rem; }
+    .meta { color: var(--muted); font-size: 0.9rem; margin-bottom: 1.25rem; }
+    .bar, form {
+      display: flex;
+      gap: 0.5rem;
+      margin-bottom: 1rem;
+      flex-wrap: wrap;
+    }
+    input {
+      flex: 1;
+      min-width: 200px;
+      padding: 0.6rem 0.75rem;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: #0b1020;
+      color: var(--text);
+    }
+    button {
+      padding: 0.6rem 0.9rem;
+      border-radius: 8px;
+      border: 0;
+      background: var(--accent);
+      color: white;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    button.secondary { background: #334155; }
+    button.danger { background: var(--danger); }
+    ul { list-style: none; padding: 0; margin: 0; display: grid; gap: 0.5rem; }
+    li {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      padding: 0.7rem 0.85rem;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: #0e1528;
+    }
+    .left { display: flex; align-items: center; gap: 0.6rem; }
+    .done { text-decoration: line-through; color: var(--muted); }
+    .status { font-size: 0.85rem; color: var(--muted); margin-top: 0.75rem; }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <h1>Cloud Tasks</h1>
+    <div class="meta">Namespace <code>tasks-app</code> • Cluster <code>tasks-cluster</code></div>
+
+    <div class="bar">
+      <input id="apiUrl" type="text" placeholder="URL API (ex. http://localhost:8000)" />
+      <button id="saveApi" class="secondary" type="button">Appliquer API</button>
+      <button id="refresh" class="secondary" type="button">Actualiser</button>
+    </div>
+
+    <form id="createForm">
+      <input id="title" type="text" placeholder="Nouvelle tâche..." required />
+      <button type="submit">Ajouter</button>
+    </form>
+
+    <ul id="taskList"></ul>
+    <div id="status" class="status"></div>
+  </div>
+
+  <script>
+    const apiInput = document.getElementById("apiUrl");
+    const statusEl = document.getElementById("status");
+    const listEl = document.getElementById("taskList");
+
+    function getApiBase() {
+      return (localStorage.getItem("CLOUD_TASKS_API") || "http://localhost:8000").replace(/\/+$/, "");
+    }
+
+    apiInput.value = getApiBase();
+
+    document.getElementById("saveApi").addEventListener("click", () => {
+      localStorage.setItem("CLOUD_TASKS_API", apiInput.value.trim() || "http://localhost:8000");
+      loadTasks();
+    });
+
+    document.getElementById("refresh").addEventListener("click", loadTasks);
+
+    async function loadTasks() {
+      const base = getApiBase();
+      statusEl.textContent = `Connexion à ${base}/tasks ...`;
+      try {
+        const res = await fetch(`${base}/tasks`);
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const data = await res.json();
+        const items = Array.isArray(data) ? data : (data.items || []);
+        renderTasks(items);
+        statusEl.textContent = `${items.length} tâche(s) chargée(s) depuis ${base}`;
+      } catch (err) {
+        listEl.innerHTML = "";
+        statusEl.textContent = `API indisponible (${err.message}). Vérifie le port-forward sur 8000 ou clique sur "Appliquer API".`;
+      }
+    }
+
+    function renderTasks(items) {
+      listEl.innerHTML = "";
+      for (const task of items) {
+        const id = task.id;
+        const done = Boolean(task.done ?? task.completed);
+        const li = document.createElement("li");
+
+        const left = document.createElement("div");
+        left.className = "left";
+
+        const cb = document.createElement("input");
+        cb.type = "checkbox";
+        cb.checked = done;
+        cb.addEventListener("change", () => toggleTask(id, task, cb.checked));
+
+        const span = document.createElement("span");
+        span.textContent = task.title || task.name || `Tâche #${id}`;
+        if (done) span.className = "done";
+
+        left.append(cb, span);
+
+        const del = document.createElement("button");
+        del.textContent = "Supprimer";
+        del.className = "danger";
+        del.addEventListener("click", () => deleteTask(id));
+
+        li.append(left, del);
+        listEl.appendChild(li);
+      }
+    }
+
+    document.getElementById("createForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const input = document.getElementById("title");
+      const title = input.value.trim();
+      if (!title) return;
+      const res = await fetch(`${getApiBase()}/tasks`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ title, done: false })
+      });
+      if (res.ok) {
+        input.value = "";
+        loadTasks();
+      } else {
+        statusEl.textContent = `Échec création (HTTP ${res.status})`;
+      }
+    });
+
+    async function toggleTask(id, task, done) {
+      const res = await fetch(`${getApiBase()}/tasks/${id}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ title: task.title, done })
+      });
+      if (res.ok) loadTasks();
+    }
+
+    async function deleteTask(id) {
+      const res = await fetch(`${getApiBase()}/tasks/${id}`, { method: "DELETE" });
+      if (res.ok) loadTasks();
+    }
+
+    loadTasks();
+  </script>
+</body>
+</html>

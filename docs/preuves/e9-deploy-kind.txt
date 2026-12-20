@@ -1,7 +1,7 @@
 [INFO] Cluster tasks-cluster deja present.
 [INFO] Chargement des images dans kind...
 Image: "cloud-tasks-k8s-api:latest" with ID "sha256:6e386813074ce01de6c6393d93a096c7c0544908269aeec5846245ad924a312c" not yet present on node "tasks-cluster-control-plane", loading...
-Image: "cloud-tasks-k8s-frontend:latest" with ID "sha256:f0dce5574e469e7e10200790e24690c80a6f5295cc1f80f8e61ae0b7eed1cc27" not yet present on node "tasks-cluster-control-plane", loading...
+Image: "cloud-tasks-k8s-frontend:latest" with ID "sha256:fa5ce8aff4023ac6b143d159e35f375e832fff02a708633a9c036c2c49d93ee7" not yet present on node "tasks-cluster-control-plane", loading...
 Image: "postgres:16.6-alpine" with ID "sha256:1d04b9ba1d4996401f2552b51beda8187f175c0645c091e4781134fc9c9a3eef" not yet present on node "tasks-cluster-control-plane", loading...
 ERROR: failed to load image: command "docker exec --privileged -i tasks-cluster-control-plane ctr --namespace=k8s.io images import --all-platforms --digests --snapshotter=overlayfs -" failed with error: exit status 1
 
@@ -10,15 +10,15 @@ Command Output: ctr: rpc error: code = NotFound desc = content digest sha256:be9
 [INFO] Import de cloud-tasks-k8s-api:latest...
 docker.io/library/cloud tasks k8s api:la	saved	
 application/vnd.oci.image.index.v1+json sha256:6e386813074ce01de6c6393d93a096c7c0544908269aeec5846245ad924a312c
-Importing	elapsed: 12.9s	total:   0.0 B	(0.0 B/s)	
+Importing	elapsed: 12.3s	total:   0.0 B	(0.0 B/s)	
 [INFO] Import de cloud-tasks-k8s-frontend:latest...
 docker.io/library/cloud tasks k8s fronte	saved	
-application/vnd.oci.image.index.v1+json sha256:f0dce5574e469e7e10200790e24690c80a6f5295cc1f80f8e61ae0b7eed1cc27
-Importing	elapsed: 3.0 s	total:   0.0 B	(0.0 B/s)	
+application/vnd.oci.image.index.v1+json sha256:fa5ce8aff4023ac6b143d159e35f375e832fff02a708633a9c036c2c49d93ee7
+Importing	elapsed: 3.6 s	total:   0.0 B	(0.0 B/s)	
 [INFO] Import de postgres:16.6-alpine...
 docker.io/library/postgres:16.6 alpine  	saved	
 application/vnd.oci.image.index.v1+json sha256:1d04b9ba1d4996401f2552b51beda8187f175c0645c091e4781134fc9c9a3eef
-Importing	elapsed: 14.9s	total:   0.0 B	(0.0 B/s)	
+Importing	elapsed: 15.3s	total:   0.0 B	(0.0 B/s)	
 [INFO] Application des manifestes Kubernetes...
 namespace/tasks-app unchanged
 configmap/tasks-config unchanged
@@ -34,9 +34,9 @@ service/frontend unchanged
 deployment "tasks-api" successfully rolled out
 deployment "tasks-frontend" successfully rolled out
 [OK] Deploiement termine.
-NAME                              READY   STATUS    RESTARTS   AGE   IP            NODE                          NOMINATED NODE   READINESS GATES
-postgres-7dd989644c-4j6ds         1/1     Running   0          19h   10.244.0.10   tasks-cluster-control-plane   <none>           <none>
-tasks-api-74969b74c6-stz7b        1/1     Running   0          18h   10.244.0.14   tasks-cluster-control-plane   <none>           <none>
-tasks-api-74969b74c6-v5rrt        1/1     Running   0          18h   10.244.0.13   tasks-cluster-control-plane   <none>           <none>
-tasks-frontend-5d486b87bc-2g4qb   1/1     Running   0          19h   10.244.0.7    tasks-cluster-control-plane   <none>           <none>
-tasks-frontend-5d486b87bc-qj2kj   1/1     Running   0          19h   10.244.0.8    tasks-cluster-control-plane   <none>           <none>
+NAME                             READY   STATUS    RESTARTS   AGE     IP            NODE                          NOMINATED NODE   READINESS GATES
+postgres-7dd989644c-4j6ds        1/1     Running   0          19h     10.244.0.10   tasks-cluster-control-plane   <none>           <none>
+tasks-api-74969b74c6-f9lfb       1/1     Running   0          45m     10.244.0.17   tasks-cluster-control-plane   <none>           <none>
+tasks-api-74969b74c6-gmdm9       1/1     Running   0          45m     10.244.0.18   tasks-cluster-control-plane   <none>           <none>
+tasks-frontend-c76885796-vdvr4   1/1     Running   0          4m25s   10.244.0.19   tasks-cluster-control-plane   <none>           <none>
+tasks-frontend-c76885796-wnx6x   1/1     Running   0          4m16s   10.244.0.20   tasks-cluster-control-plane   <none>           <none>

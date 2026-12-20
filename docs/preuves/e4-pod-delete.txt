@@ -1,0 +1,6 @@
+pod "tasks-api-74969b74c6-f9lfb" deleted from tasks-app namespace
+Waiting for deployment "tasks-api" rollout to finish: 1 of 2 updated replicas are available...
+deployment "tasks-api" successfully rolled out
+NAME                         READY   STATUS    RESTARTS   AGE   IP            NODE                          NOMINATED NODE   READINESS GATES
+tasks-api-74969b74c6-gmdm9   1/1     Running   0          66m   10.244.0.18   tasks-cluster-control-plane   <none>           <none>
+tasks-api-74969b74c6-sp2p7   1/1     Running   0          9s    10.244.0.23   tasks-cluster-control-plane   <none>           <none>
