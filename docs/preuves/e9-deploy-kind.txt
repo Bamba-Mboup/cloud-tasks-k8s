@@ -1,0 +1,42 @@
+[INFO] Cluster tasks-cluster deja present.
+[INFO] Chargement des images dans kind...
+Image: "cloud-tasks-k8s-api:latest" with ID "sha256:6e386813074ce01de6c6393d93a096c7c0544908269aeec5846245ad924a312c" not yet present on node "tasks-cluster-control-plane", loading...
+Image: "cloud-tasks-k8s-frontend:latest" with ID "sha256:f0dce5574e469e7e10200790e24690c80a6f5295cc1f80f8e61ae0b7eed1cc27" not yet present on node "tasks-cluster-control-plane", loading...
+Image: "postgres:16.6-alpine" with ID "sha256:1d04b9ba1d4996401f2552b51beda8187f175c0645c091e4781134fc9c9a3eef" not yet present on node "tasks-cluster-control-plane", loading...
+ERROR: failed to load image: command "docker exec --privileged -i tasks-cluster-control-plane ctr --namespace=k8s.io images import --all-platforms --digests --snapshotter=overlayfs -" failed with error: exit status 1
+
+Command Output: ctr: rpc error: code = NotFound desc = content digest sha256:be991eb6e817ba8bd3ab0f15f9a13ab19a82cb0489e34c07e175d9f7ecca5bce: not found
+[WARN] kind load a echoue, repli via docker save + ctr stdin...
+[INFO] Import de cloud-tasks-k8s-api:latest...
+docker.io/library/cloud tasks k8s api:la	saved	
+application/vnd.oci.image.index.v1+json sha256:6e386813074ce01de6c6393d93a096c7c0544908269aeec5846245ad924a312c
+Importing	elapsed: 12.9s	total:   0.0 B	(0.0 B/s)	
+[INFO] Import de cloud-tasks-k8s-frontend:latest...
+docker.io/library/cloud tasks k8s fronte	saved	
+application/vnd.oci.image.index.v1+json sha256:f0dce5574e469e7e10200790e24690c80a6f5295cc1f80f8e61ae0b7eed1cc27
+Importing	elapsed: 3.0 s	total:   0.0 B	(0.0 B/s)	
+[INFO] Import de postgres:16.6-alpine...
+docker.io/library/postgres:16.6 alpine  	saved	
+application/vnd.oci.image.index.v1+json sha256:1d04b9ba1d4996401f2552b51beda8187f175c0645c091e4781134fc9c9a3eef
+Importing	elapsed: 14.9s	total:   0.0 B	(0.0 B/s)	
+[INFO] Application des manifestes Kubernetes...
+namespace/tasks-app unchanged
+configmap/tasks-config unchanged
+secret/tasks-secret configured
+persistentvolumeclaim/postgres-pvc unchanged
+deployment.apps/postgres unchanged
+service/postgres unchanged
+deployment "postgres" successfully rolled out
+deployment.apps/tasks-api unchanged
+service/api unchanged
+deployment.apps/tasks-frontend unchanged
+service/frontend unchanged
+deployment "tasks-api" successfully rolled out
+deployment "tasks-frontend" successfully rolled out
+[OK] Deploiement termine.
+NAME                              READY   STATUS    RESTARTS   AGE   IP            NODE                          NOMINATED NODE   READINESS GATES
+postgres-7dd989644c-4j6ds         1/1     Running   0          19h   10.244.0.10   tasks-cluster-control-plane   <none>           <none>
+tasks-api-74969b74c6-stz7b        1/1     Running   0          18h   10.244.0.14   tasks-cluster-control-plane   <none>           <none>
+tasks-api-74969b74c6-v5rrt        1/1     Running   0          18h   10.244.0.13   tasks-cluster-control-plane   <none>           <none>
+tasks-frontend-5d486b87bc-2g4qb   1/1     Running   0          19h   10.244.0.7    tasks-cluster-control-plane   <none>           <none>
+tasks-frontend-5d486b87bc-qj2kj   1/1     Running   0          19h   10.244.0.8    tasks-cluster-control-plane   <none>           <none>
